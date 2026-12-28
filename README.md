@@ -81,3 +81,30 @@ Azure Data Factory · PySpark · dbt · Power BI.
 - `checks/validation-rules.md` - promotion gates between layers.
 
 Promotion rule: a layer is published only when key, domain, freshness, and reconciliation checks pass or failures are quarantined with reason codes and alerted. See also data-engineering, data-architect, and data-reconciliation repos.
+
+## Architecture data flow (Mermaid)
+
+```mermaid
+flowchart LR
+  S[Source extracts CSV/API/Event Hub] --> I[Ingest with lineage]
+  I --> B[(Bronze raw append-only)]
+  B --> Q{DQ gates}
+  Q -->|pass| SV[(Silver typed deduped)]
+  Q -->|fail| X[Quarantine]
+  SV --> G[(Gold aggregates + RLS keys)]
+  G --> SM[Power BI semantic model]
+  SM --> BI[Reports]
+```
+
+**Components:** Ingestion stamps lineage into Bronze; DQ gates promote deduped rows to Silver or quarantine; Gold aggregates carry RLS keys for the semantic model/BI. Idempotent upserts make re-runs safe.
+
+## Artifacts
+
+| Artifact | Description | Location | Owner | Lifecycle |
+|---|---|---|---|---|
+| Pipeline code | Bronze/Silver/Gold logic | src/medallion_pipeline.py | Data Engineering | Tests, versioned |
+| Gold SQL model | dbt-style Gold | sql/gold_daily_revenue.sql | Analytics Engineering | Reviewed |
+| Tests | Dedupe/DQ/idempotency | tests/test_pipeline.py | Data Engineering | CI |
+| Synthetic data | Sample extract | data/orders_sample.csv | Data Engineering | Synthetic only |
+| Checks/scripts | Validation | checks/, scripts/ | Data Engineering | Scheduled gates |
+| Semantic model/reports | BI consumption | Power BI workspace | BI team | Certified |
