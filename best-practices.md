@@ -19,3 +19,22 @@ Synthetic examples only; complements existing src/, sql/, tests/.
 - Idempotent, replayable, parameterized; lineage and control totals per run; alerts on SLA/quality failure.
 - Secrets via managed identity/Key Vault; least privilege; PII masking; retention and DR tested.
 - Backfill by partition without duplicating; never hand-edit Gold.
+
+## Architecture data flow
+
+```mermaid
+flowchart LR
+  S[Sources] --> I[Ingest] --> B[(Bronze)] --> SV[(Silver)] --> G[(Gold)] --> BI[Power BI]
+  Q{DQ/recon gates} -.-> SV
+  Q -.-> G
+```
+
+**Components:** Bronze raw, Silver conformed, Gold aggregates for BI, with DQ/reconciliation gates. See README for detailed diagram.
+
+## Artifacts
+
+| Artifact | Description | Location | Owner | Lifecycle |
+|---|---|---|---|---|
+| Code/SQL/tests/data | Pipeline sample | src/, sql/, tests/, data/ | Data Engineering | CI, synthetic only |
+| Scripts/checks | Validation | scripts/, checks/ | Data Engineering | Scheduled gates |
+| Semantic model/reports | BI | Power BI | BI team | Certified |
