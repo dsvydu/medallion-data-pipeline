@@ -72,3 +72,12 @@ T-Mobile, Groupe PSA, Daimler, KBC Bank.
 
 Core stack: Microsoft Fabric · Azure Synapse · Databricks · Snowflake ·
 Azure Data Factory · PySpark · dbt · Power BI.
+
+## Best practices, scripts, and checks (added)
+
+- `best-practices.md` - medallion design, idempotency, quarantine, lineage, reconciliation, cost/performance.
+- `scripts/medallion_checks.sql` - Bronze/Silver/Gold control totals and duplicate/orphan checks (synthetic).
+- `scripts/run_checks.py` - synthetic layer checks (stdlib).
+- `checks/validation-rules.md` - promotion gates between layers.
+
+Promotion rule: a layer is published only when key, domain, freshness, and reconciliation checks pass or failures are quarantined with reason codes and alerted. See also data-engineering, data-architect, and data-reconciliation repos.
